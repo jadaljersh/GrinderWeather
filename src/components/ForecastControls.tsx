@@ -55,34 +55,27 @@ export function ForecastControls({
       className="mt-4 rounded-xl border border-slate-200/80 bg-white p-4 sm:p-5"
     >
       {/* Row 1: Variable Switcher Dropdown (just below image) + Prominent Forecast Time */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="w-full sm:w-56">
-          <label
-            htmlFor="forecast-variable-select"
-            className="block text-xs font-medium text-slate-500"
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:w-56">
+          <select
+            id="forecast-variable-select"
+            aria-label="Forecast variable"
+            value={selectedVariable}
+            onChange={(event) =>
+              onVariableChange(event.target.value as ForecastVariable)
+            }
+            className="h-11 w-full cursor-pointer appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-3.5 pr-10 text-sm font-medium text-slate-900 transition-colors hover:border-slate-400 focus-visible:border-[#FFCC01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCC01]/30"
           >
-            Forecast Variable
-          </label>
-          <div className="relative mt-1.5">
-            <select
-              id="forecast-variable-select"
-              value={selectedVariable}
-              onChange={(event) =>
-                onVariableChange(event.target.value as ForecastVariable)
-              }
-              className="h-11 w-full cursor-pointer appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-3.5 pr-10 text-sm font-medium text-slate-900 transition-colors hover:border-slate-400 focus-visible:border-[#FFCC01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCC01]/30"
-            >
-              {VARIABLE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-              aria-hidden="true"
-            />
-          </div>
+            {VARIABLE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+            aria-hidden="true"
+          />
         </div>
 
         <div className="flex items-baseline justify-between gap-3 sm:block sm:text-right">

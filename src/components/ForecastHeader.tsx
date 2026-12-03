@@ -19,10 +19,7 @@ export function ForecastHeader({
             Grinder Weather
           </h1>
           <p className="mt-0.5 text-sm font-semibold text-slate-800 sm:text-base">
-            Las Vegas 500m Forecast
-          </p>
-          <p className="font-mono text-xs text-slate-500">
-            WRF-ARW • 500m Grid
+            Las Vegas Weather Forecast
           </p>
         </div>
 

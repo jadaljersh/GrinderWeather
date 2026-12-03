@@ -5,7 +5,7 @@ export function ForecastSkeleton() {
     <div
       className="space-y-4"
       role="status"
-      aria-label="Loading Las Vegas 500m forecast"
+      aria-label="Loading Las Vegas Weather Forecast"
     >
       {/* Map container skeleton */}
       <div className="rounded-xl border border-slate-200/80 bg-white p-4">
@@ -14,11 +14,8 @@ export function ForecastSkeleton() {
 
       {/* Controls skeleton */}
       <div className="rounded-xl border border-slate-200/80 bg-white p-4 sm:p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-2">
-            <div className="h-3.5 w-24 animate-pulse rounded bg-slate-200/80" />
-            <div className="h-11 w-full animate-pulse rounded-lg bg-slate-100 sm:w-56" />
-          </div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="h-11 w-full animate-pulse rounded-lg bg-slate-100 sm:w-56" />
           <div className="space-y-2 sm:text-right">
             <div className="h-3.5 w-16 animate-pulse rounded bg-slate-200/80 sm:ml-auto" />
             <div className="h-7 w-36 animate-pulse rounded bg-slate-200/80 sm:ml-auto" />
