@@ -117,7 +117,6 @@ export default function App() {
   return (
     <div className="min-h-dvh bg-[#f8fafc] text-slate-900">
       <ForecastHeader
-        runUpdated={manifest?.runUpdated ?? null}
         isLoading={isLoading}
         isRefreshing={isRefreshing}
         onRefresh={refetch}
