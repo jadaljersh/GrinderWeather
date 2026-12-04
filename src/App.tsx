@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ForecastControls } from './components/ForecastControls';
 import { ForecastHeader } from './components/ForecastHeader';
 import { ForecastMapStage } from './components/ForecastMapStage';
@@ -10,6 +10,7 @@ import {
   type ForecastVariable,
   type PlaybackSpeed,
 } from './types/forecast';
+import { getInitialFrameIndexForLasVegasNow } from './utils/lasVegasTime';
 
 export default function App() {
   const { manifest, isLoading, isRefreshing, error, refetch } =
@@ -17,21 +18,46 @@ export default function App() {
 
   const [selectedVariable, setSelectedVariable] =
     useState<ForecastVariable>('temp');
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [frameSelection, setFrameSelection] = useState<{
+    runKey: string | null;
+    index: number;
+  }>({ runKey: null, index: 0 });
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState<PlaybackSpeed>(1);
 
   const frames = manifest?.frames ?? [];
   const totalFrames = frames.length;
+  const runKey = manifest
+    ? `${manifest.runUpdated}|${manifest.frames.length}`
+    : null;
 
-  // Clamp currentIndex if a refreshed manifest has fewer frames
-  useEffect(() => {
-    if (totalFrames > 0 && currentIndex >= totalFrames) {
-      setCurrentIndex(0);
-    }
-  }, [totalFrames, currentIndex]);
+  const initialFrameIndex = useMemo(() => {
+    if (!manifest || manifest.frames.length === 0) return 0;
+    return getInitialFrameIndexForLasVegasNow(manifest);
+  }, [manifest]);
 
-  // Background preload all frames for the active variable
+  const currentIndex =
+    runKey !== null && frameSelection.runKey === runKey
+      ? Math.min(frameSelection.index, Math.max(totalFrames - 1, 0))
+      : initialFrameIndex;
+
+  const updateIndex = useCallback(
+    (updater: number | ((prevIndex: number) => number)) => {
+      if (runKey === null || totalFrames === 0) return;
+      setFrameSelection((prev) => {
+        const baseIndex =
+          prev.runKey === runKey
+            ? Math.min(prev.index, totalFrames - 1)
+            : initialFrameIndex;
+        const nextIndex =
+          typeof updater === 'function' ? updater(baseIndex) : updater;
+        return { runKey, index: nextIndex };
+      });
+    },
+    [runKey, totalFrames, initialFrameIndex],
+  );
+
+  // Background preload all frames for the active variable, starting at the current Vegas hour
   const { loadedUrls, failedUrls, retryVersions, retryUrl } = useImagePreloader(
     frames,
     selectedVariable,
@@ -40,23 +66,26 @@ export default function App() {
 
   const handlePreviousFrame = useCallback(() => {
     if (totalFrames === 0) return;
-    setCurrentIndex((prev) => (prev - 1 + totalFrames) % totalFrames);
-  }, [totalFrames]);
+    updateIndex((prev) => (prev - 1 + totalFrames) % totalFrames);
+  }, [totalFrames, updateIndex]);
 
   const handleNextFrame = useCallback(() => {
     if (totalFrames === 0) return;
-    setCurrentIndex((prev) => (prev + 1) % totalFrames);
-  }, [totalFrames]);
+    updateIndex((prev) => (prev + 1) % totalFrames);
+  }, [totalFrames, updateIndex]);
 
   const handleTogglePlay = useCallback(() => {
     if (totalFrames <= 1) return;
     setIsPlaying((prev) => !prev);
   }, [totalFrames]);
 
-  const handleSliderChange = useCallback((nextIndex: number) => {
-    setIsPlaying(false);
-    setCurrentIndex(nextIndex);
-  }, []);
+  const handleSliderChange = useCallback(
+    (nextIndex: number) => {
+      setIsPlaying(false);
+      updateIndex(nextIndex);
+    },
+    [updateIndex],
+  );
 
   // Playback animation timer (650ms at 1x, looping back to start)
   useEffect(() => {
@@ -64,11 +93,11 @@ export default function App() {
 
     const intervalMs = Math.round(BASE_FRAME_INTERVAL_MS / speed);
     const timerId = window.setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % totalFrames);
+      updateIndex((prev) => (prev + 1) % totalFrames);
     }, intervalMs);
 
     return () => window.clearInterval(timerId);
-  }, [isPlaying, speed, totalFrames]);
+  }, [isPlaying, speed, totalFrames, updateIndex]);
 
   // Keyboard shortcuts: Left/Right arrows step hours; Spacebar toggles Play/Pause
   useEffect(() => {
@@ -86,7 +115,10 @@ export default function App() {
 
       if (event.code === 'Space' || event.key === ' ') {
         // Avoid interfering with text inputs
-        if (tagName === 'INPUT' && (target as HTMLInputElement).type !== 'range') {
+        if (
+          tagName === 'INPUT' &&
+          (target as HTMLInputElement).type !== 'range'
+        ) {
           return;
         }
         event.preventDefault();
@@ -95,7 +127,10 @@ export default function App() {
       }
 
       // Let native range slider handle its own arrow stepping when focused
-      if (tagName === 'INPUT' && (target as HTMLInputElement).type === 'range') {
+      if (
+        tagName === 'INPUT' &&
+        (target as HTMLInputElement).type === 'range'
+      ) {
         return;
       }
 
