@@ -174,10 +174,13 @@ function resolveFrameWallTimes(manifest: ForecastManifest): number[] | null {
         0,
       );
 
-      // Handle runs initialized late at night whose first forecast hour is after midnight
-      if (candidate < anchorWallMs - 3 * HOUR_MS) {
+      // A model run is typically published 0–16 hours after its first forecast hour
+      // (or slightly before if runUpdated is the cycle init time). Place frame[0]
+      // in the unique 24h window (-18h, +6h] relative to runUpdated.
+      while (candidate <= anchorWallMs - 18 * HOUR_MS) {
         candidate += DAY_MS;
-      } else if (candidate > anchorWallMs + 21 * HOUR_MS) {
+      }
+      while (candidate > anchorWallMs + 6 * HOUR_MS) {
         candidate -= DAY_MS;
       }
 
